@@ -5,7 +5,8 @@
 #include <direct.h>
 #include <time.h>
 
-typedef struct Process {
+typedef struct Process
+{
     int pid;
     char name[50];
     char memory;
@@ -16,8 +17,10 @@ typedef struct Process {
 Process process_table[1000];
 int process_count = 0;
 
-void start_process(const char *name, int memory) {
-    if (process_count >= 1000) {
+void start_process(const char *name, int memory)
+{
+    if (process_count >= 1000)
+    {
         printf("Cannot start more processes!\n");
         return;
     }
@@ -34,9 +37,12 @@ void start_process(const char *name, int memory) {
     printf("Process '%s' started with PID %d\n", name, p.pid);
 }
 
-void stop_process(int pid) {
-    for (int i = 0; i < process_count; i++) {
-        if (process_table[i].pid == pid && process_table[i].is_running) {
+void stop_process(int pid)
+{
+    for (int i = 0; i < process_count; i++)
+    {
+        if (process_table[i].pid == pid && process_table[i].is_running)
+        {
             process_table[i].end_time = time(NULL);
             process_table[i].is_running = 0;
             printf("Process '%s' (PID %d) stopped.\n", process_table[i].name, pid);
@@ -46,9 +52,11 @@ void stop_process(int pid) {
     printf("Process with PID %d not found or already stopped.\n", pid);
 }
 
-void list_processes() {
+void list_processes()
+{
     printf("PID\tName\tStatus\tMemory\tDuration\n");
-    for (int i = 0; i < process_count; i++) {
+    for (int i = 0; i < process_count; i++)
+    {
         Process p = process_table[i];
         char *status = p.is_running ? "Running" : "Stopped";
         time_t end = p.is_running ? time(NULL) : p.end_time;
@@ -88,12 +96,13 @@ void cmd_list()
     printf("help        - list all commands.\n");
     printf("sysinfo     - print system information.\n");
     printf("clr         - clear and reset console.\n");
-    printf("open        - open specific folder in directry.\n");
-    printf("crtfolder   - Create Directory.\n");
-    printf("crtfile     - Create File.\n");
-    printf("strtprocess - Start new process.\n");
-    printf("stopprocess - end old process.\n");
+    printf("cd          - open specific folder in directry.\n");
+    printf("mkdir       - Create Directory.\n");
+    printf("touch       - Create File.\n");
+    printf("run         - Start new process.\n");
+    printf("terminate   - end old process.\n");
     printf("listprocess - list all process.\n");
+    printf("exit        - end program\n");
 }
 
 void take_input(char *input, const char *loc)
@@ -116,9 +125,9 @@ int main()
     while (1)
     {
         take_input(input, location);
-        if (strcmp(input, "back")==0)
+        if (strcmp(input, "back") == 0)
         {
-            strcpy(location,"MyKernalOS");
+            strcpy(location, "MyKernalOS");
             continue;
         }
         if (strcmp(input, "help") == 0)
@@ -131,7 +140,7 @@ int main()
             Header();
             continue;
         }
-        if (sscanf(input, "open %1999s", foldername) == 1)
+        if (sscanf(input, "cd %1999s", foldername) == 1)
         {
             char path[2000];
             snprintf(path, sizeof(path), "%s/%s", location, foldername);
@@ -147,23 +156,7 @@ int main()
             }
             continue;
         }
-        if (sscanf(input, "open %1999s", foldername) == 1)
-        {
-            char path[2000];
-            snprintf(path, sizeof(path), "%s/%s", location, foldername);
-
-            if (folder_exists(path))
-            {
-                strcpy(location, path);
-                printf("Directory is changed to <%s>\n", location);
-            }
-            else
-            {
-                printf("Folder '%s' does not exist!\n", path);
-            }
-            continue;
-        }
-        if (sscanf(input, "crtfolder %1999s", foldername) == 1)
+        if (sscanf(input, "mkdir %1999s", foldername) == 1)
         {
             char path[2000];
             snprintf(path, sizeof(path), "%s/%s", location, foldername);
@@ -185,7 +178,7 @@ int main()
             }
             continue;
         }
-        if (sscanf(input, "crtfile %1999s", filename) == 1)
+        if (sscanf(input, "touch %1999s", filename) == 1)
         {
             char path[2000];
             snprintf(path, sizeof(path), "%s/%s", location, filename);
@@ -198,7 +191,7 @@ int main()
             else
             {
                 fclose(f);
-                f = fopen(path,"w");
+                f = fopen(path, "w");
                 if (f)
                 {
                     printf("file '%s' created successfully.\n", filename);
@@ -210,48 +203,33 @@ int main()
             }
             continue;
         }
-        if (sscanf(input, "strtprocess %1999s", processname) == 1)
+        if (sscanf(input, "run %1999s", processname) == 1)
         {
-            for (int i = 0; i < process_count; i++)
+            int mem;
+            printf("Enter memory (in MB): ");
+            if (scanf("%d", &mem) != 1)
             {
-                if (strcmp(process_table[i].name,processname)==0)
-                {
-                    printf("already named process exist try diferent name");
-                }
-                else
-                {
-                    int pid;
-                    printf("enter pid: ");
-                    scanf("%d",&pid);
-                    strcpy(process_table[process_count].name,processname);
-                    process_table[process_count].pid = pid;
-                    process_table[process_count].start_time = time(NULL);
-                    process_table[process_count].is_running = 1;
-                }
+                printf("Invalid memory input.\n");
+                while (getchar() != '\n');
+                continue;
             }
+            while (getchar() != '\n');
+            start_process(processname, mem);
             continue;
         }
-        if (sscanf(input, "stopprocess %1999s", processname) == 1)
+        if (sscanf(input, "terminate %1999s", processname) == 1)
         {
-            for (int i = 0; i < process_count; i++)
-            {
-                if (strcmp(process_table[i].name,processname)==0)
-                {
-                    process_table[process_count].end_time = time(NULL);
-                    process_table[process_count].is_running = 0;
-                }
-                else
-                {
-                    printf("no such name process try again");
-                }
-            }
+            int input_pid;
+            printf("Enter Pid of process you want to remove: ");
+            scanf("%d",&input_pid);
+            stop_process(input_pid);
             continue;
         }
-        if (strcmp(input,"listprocesses"))
+        if (strcmp(input, "tasklist")==0)
         {
             list_processes();
         }
-        if (strcmp(input,"exit"))
+        if (strcmp(input, "exit"))
         {
             break;
         }
